@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OATH — #FulfillYourOath</title>
+  <meta name="description" content="Oath — Fortnite pros. #FulfillYourOath" />
+  <meta name="theme-color" content="#0a0c0f" />
+  <style>
+    :root{
+      --bg:#0a0c0f;
+      --surface:#0f1113;
+      --cyan:#14F1FF;
+      --muted:#9aa3a8;
+      --card: rgba(255,255,255,0.02);
+      --accent: linear-gradient(90deg,var(--cyan),#7ef0ff 60%);
+      --max-width:1200px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      --fast: 260ms;
+      --med: 560ms;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#e6eef2;
+      font-family:var(--font-sans);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      overflow-y:scroll;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    .container{max-width:var(--max-width);margin:0 auto;padding:0 20px}
+    header{position:fixed;left:0;right:0;top:18px;z-index:120;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{width:44px;height:44px;border-radius:8px;object-fit:cover;box-shadow:0 6px 18px rgba(20,241,255,0.06)}
+    .brand h1{font-size:18px;letter-spacing:2px;margin:0;color:#fff}
+    .nav{display:flex;gap:14px;align-items:center}
+    .nav a{color:var(--muted);font-size:13px;padding:8px 12px;border-radius:8px;transition:color var(--fast), transform var(--fast)}
+    .nav a:hover{color:var(--cyan);transform:translateY(-2px)}
+    .nav a.cta{background:linear-gradient(90deg, rgba(20,241,255,0.08), rgba(20,241,255,0.03));color:var(--cyan);border:1px solid rgba(20,241,255,0.06)}
+
+    .hero{
+      height:100vh;
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+      padding:0 20px;
+    }
+
+    .hero-canvas{
+      position:absolute;inset:0;z-index:0;pointer-events:none;
+      background:
+        radial-gradient(ellipse at 10% 20%, rgba(20,241,255,0.03) 0%, transparent 12%),
+        radial-gradient(ellipse at 90% 80%, rgba(20,241,255,0.02) 0%, transparent 18%),
+        linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.6));
+      animation:canvasShift 20s linear infinite;
+      opacity:0.98;
+    }
+    @keyframes canvasShift{
+      0%{background-position:0% 0%, 0% 0%}
+      50%{background-position:12% 6%, -10% -8%}
+      100%{background-position:0% 0%, 0% 0%}
+    }
+
+    .hero-inner{position:relative;z-index:2;text-align:center;max-width:980px;margin:0 auto;pointer-events:auto}
+    .symbol{
+      width:128px;height:128px;margin:0 auto;border-radius:18px;display:grid;place-items:center;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow:0 30px 80px rgba(20,241,255,0.06), inset 0 -8px 22px rgba(0,0,0,0.45);
+      transform-origin:center;
+      opacity:0; transform:scale(.85) translateY(10px);
+      transition:transform var(--med) cubic-bezier(.2,.9,.2,1),opacity var(--med) ease;
+      border:1px solid rgba(20,241,255,0.06);
+      animation:symbolFloat 6s ease-in-out infinite;
+    }
+    @keyframes symbolFloat{
+      0%{transform:translateY(0) rotate(0deg)}
+      50%{transform:translateY(-6px) rotate(2.5deg)}
+      100%{transform:translateY(0) rotate(0deg)}
+    }
+    .symbol img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(20,241,255,0.06))}
+
+    .logo{
+      margin-top:18px;font-size:56px;letter-spacing:6px;font-weight:800;color:#fff;opacity:0;transform:translateY(10px);
+      transition:all var(--med) cubic-bezier(.2,.9,.2,1) .2s;
+      text-shadow:0 6px 28px rgba(20,241,255,0.03);
+    }
+    .logo.glow{animation:logoGlow 3.6s ease-in-out infinite}
+    @keyframes logoGlow{
+      0%{text-shadow:0 6px 18px rgba(20,241,255,0.02)}
+      50%{text-shadow:0 18px 60px rgba(20,241,255,0.12)}
+      100%{text-shadow:0 6px 18px rgba(20,241,255,0.02)}
+    }
+
+    .hashtag{
+      margin-top:12px;font-size:18px;color:var(--cyan);opacity:0;transform:translateY(10px);transition:all var(--med) cubic-bezier(.2,.9,.2,1) .4s;
+      letter-spacing:1px;font-weight:700;
+    }
+    .desc{margin-top:14px;color:var(--muted);font-size:15px;opacity:0;transform:translateY(10px);transition:all var(--med) cubic-bezier(.2,.9,.2,1) .5s;max-width:760px;margin-left:auto;margin-right:auto}
+    .hero-ctas{margin-top:22px;display:flex;gap:12px;justify-content:center;opacity:0;transform:translateY(10px);transition:all var(--med) cubic-bezier(.2,.9,.2,1) .6s}
+    .btn{
+      padding:12px 18px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid rgba(255,255,255,0.04);
+      background:transparent;color:#eaf6f8;cursor:pointer;backdrop-filter:blur(4px);transition:transform var(--fast), box-shadow var(--fast)
+    }
+    .btn:hover{transform:translateY(-4px)}
+    .btn.primary{background:var(--accent);color:#061014;border:0;box-shadow:0 12px 40px rgba(20,241,255,0.08)}
+
+    .scroll-hint{margin-top:18px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;transition:opacity var(--fast) .9s;z-index:30}
+    .scroll-arrow{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);display:grid;place-items:center;color:var(--cyan);animation:float 2.2s ease-in-out infinite}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+    section{padding:84px 0;border-top:1px solid rgba(255,255,255,0.02)}
+    .section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .section-title h2{margin:0;font-size:22px;letter-spacing:2px}
+    .section-title .underline{height:3px;width:64px;background:var(--cyan);border-radius:4px}
+
+    .about{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center}
+    .about .card{background:var(--card);padding:22px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .values{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+    .pill{padding:8px 12px;border-radius:999px;background:rgba(20,241,255,0.04);color:var(--cyan);font-weight:600;font-size:13px;border:1px solid rgba(20,241,255,0.04)}
+
+    .roster-intro{margin-bottom:18px;color:var(--muted)}
+
+    .current-grid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+    .current-card{
+      min-width:220px;background:linear-gradient(180deg, rgba(20,241,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;padding:18px;border:1px solid rgba(20,241,255,0.06);display:flex;gap:12px;align-items:center;
+      box-shadow:0 12px 30px rgba(20,241,255,0.03);transition:transform var(--fast);
+    }
+    .current-card:hover{transform:translateY(-6px)}
+    .badge-current{padding:6px 10px;border-radius:999px;background:var(--cyan);color:#061014;font-weight:700;font-size:12px}
+
+    .marquee-wrap{
+      position:relative;
+      overflow:hidden;
+      border-radius:12px;
+      padding:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .marquee{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      white-space:nowrap;
+      will-change:transform;
+      animation:marquee 36s linear infinite;
+    }
+    .marquee:hover{animation-play-state:paused}
+
+    @keyframes marquee{
+      0%{transform:translateX(-50%)}
+      100%{transform:translateX(0)}
+    }
+
+    .player-card{
+      display:flex;align-items:center;gap:12px;
+      min-width:220px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+      border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);
+      transition:transform .28s ease,box-shadow .28s ease;
+    }
+    .player-card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 18px 40px rgba(20,241,255,0.04)}
+    .player-avatar{
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      display:grid;place-items:center;font-weight:800;color:var(--cyan);font-size:18px;border:1px solid rgba(20,241,255,0.04)
+    }
+    .player-meta{flex:1}
+    .player-name{font-weight:800;font-size:15px}
+    .player-role{font-size:12px;color:var(--muted);margin-top:4px}
+
+    .contact-grid{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+    .socials{display:flex;flex-direction:column;gap:10px}
+    .social-link{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+    .social-link svg{width:18px;height:18px;flex-shrink:0}
+    .coming-soon{padding:14px;border-radius:10px;background:rgba(255,255,255,0.01);color:var(--muted);text-align:center;border:1px dashed rgba(255,255,255,0.03)}
+
+    footer{padding:28px 0;border-top:1px solid rgba(255,255,255,0.02);margin-top:40px}
+    .footer-inner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .socials-inline{display:flex;gap:12px;align-items:center}
+
+    @media (max-width:900px){
+      .about{grid-template-columns:1fr}
+      .contact-grid{grid-template-columns:1fr}
+      header{padding:0 12px}
+      .logo{font-size:40px}
+      .marquee{animation-duration:48s}
+      .scroll-hint{margin-top:12px}
+      .current-grid{flex-direction:column;align-items:stretch}
+    }
+
+    .page-overlay{
+      position:fixed;inset:0;pointer-events:none;z-index:200;opacity:0;transition:opacity var(--fast) ease;
+      background:linear-gradient(180deg, rgba(10,12,13,0.0), rgba(10,12,13,0.98));
+      will-change:opacity;
+    }
+    .page-overlay.visible{opacity:1;pointer-events:auto}
+
+    @media (prefers-reduced-motion: reduce){
+      .marquee{animation:none}
+      .symbol,.logo,.hashtag,.desc,.hero-ctas,.scroll-hint{transition:none;animation:none}
+      .page-overlay{transition:none}
+    }
+
+    .reveal-in{transform:translateY(0);opacity:1}
+    .symbol.revealed{opacity:1;transform:scale(1) translateY(0)}
+    .logo.revealed,.hashtag.revealed,.desc.revealed,.hero-ctas.revealed,.scroll-hint.revealed{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+  <header class="container" role="banner">
+    <div class="brand" aria-label="Oath brand">
+      <img src="https://pbs.twimg.com/profile_images/2016537209252278272/Dk9u97sJ_400x400.jpg" alt="Oath logo" />
+      <h1>OATH</h1>
+    </div>
+    <nav class="nav" role="navigation" aria-label="Main navigation">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#roster" class="nav-link cta">Roster</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <div id="page-overlay" class="page-overlay" aria-hidden="true"></div>
+
+  <main id="site-main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-canvas" aria-hidden="true"></div>
+
+      <div class="hero-inner container">
+        <div class="symbol" id="symbol">
+          <img src="https://trackercdn.com/cdn/esports-data/fortnite/teams/reccfyqnbjrsybjtk.png?v=639062292130000000" alt="Oath symbol" />
+        </div>
+
+        <div class="logo glow" id="hero-title">OATH</div>
+        <div class="hashtag" id="hero-hashtag">#FulfillYourOath</div>
+        <div class="desc" id="hero-desc">A new era of discipline and dominance in Fortnite.</div>
+
+        <div class="hero-ctas" id="hero-ctas">
+          <button class="btn primary" data-target="#roster">View Roster</button>
+          <button class="btn" data-target="#about">About Oath</button>
+        </div>
+
+        <div class="scroll-hint" id="scroll-hint" aria-hidden="false">
+          <div class="scroll-arrow" aria-hidden="true">↓</div>
+          <div style="font-size:13px;color:var(--muted)">Scroll to explore</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="container" aria-labelledby="about-heading">
+      <div class="section-title">
+        <h2 id="about-heading">About</h2>
+        <div class="underline" aria-hidden="true"></div>
+      </div>
+
+      <div class="about">
+        <div class="card">
+          <h3 style="margin-top:0">Who We Are</h3>
+
+          <p>
+            Oath is an Oceania-focused Fortnite organization. We sign and develop players across the region and compete in OCE events with a focus on growth, teamwork and results.
+          </p>
+
+          <h4 style="margin-top:18px">History</h4>
+          <p>
+            The organization grew quickly by bringing together a large roster of competitive players and supporting them through events and practice. Oath's approach centers on building a strong competitive culture and helping players reach their potential.
+          </p>
+
+          <h4 style="margin-top:18px">Competitive footprint</h4>
+          <p>
+            Oath has been active in regional Fortnite competition and has maintained a visible presence in the OCE scene through signings and event participation.
+          </p>
+
+          <div style="margin-top:12px">
+            <strong>Values</strong>
+            <div class="values" role="list">
+              <div class="pill" role="listitem">Discipline</div>
+              <div class="pill" role="listitem">Integrity</div>
+              <div class="pill" role="listitem">Performance</div>
+              <div class="pill" role="listitem">Community</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative">
+          <div style="height:100%;border-radius:12px;padding:18px;background:linear-gradient(180deg, rgba(20,241,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(20,241,255,0.03)">
+            <img src="https://pbs.twimg.com/profile_images/2016537209252278272/Dk9u97sJ_400x400.jpg" alt="Oath visual" style="width:100%;border-radius:8px;opacity:.95" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roster" class="container" aria-labelledby="roster-heading">
+      <div class="section-title">
+        <h2 id="roster-heading">Fortnite Roster</h2>
+        <div class="underline" aria-hidden="true"></div>
+      </div>
+
+      <p class="roster-intro">Below are our current pros and past pros who have represented Oath in Fortnite.</p>
+
+      <div class="current-grid" role="list" aria-label="Current Oath Fortnite pros">
+        <div class="current-card" role="listitem" tabindex="0" aria-label="Snaggy current pro">
+          <div class="player-avatar" aria-hidden="true">S</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div style="font-weight:700">Snaggy</div>
+              <div class="badge-current" aria-hidden="true">Current</div>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">Fortnite Pro</div>
+          </div>
+        </div>
+
+        <div class="current-card" role="listitem" tabindex="0" aria-label="Cyx current pro">
+          <div class="player-avatar" aria-hidden="true">C</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div style="font-weight:700">Cyx</div>
+              <div class="badge-current" aria-hidden="true">Current</div>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">Fortnite Pro</div>
+          </div>
+        </div>
+
+        <div class="current-card" role="listitem" tabindex="0" aria-label="Ice current pro">
+          <div class="player-avatar" aria-hidden="true">I</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <div style="font-weight:700">Ice</div>
+              <div class="badge-current" aria-hidden="true">Current</div>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">Fortnite Pro</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;margin-bottom:8px;color:var(--muted);font-size:13px">Past players (alumni)</div>
+      <div class="marquee-wrap" aria-hidden="false" aria-label="Fortnite past roster marquee">
+        <div class="marquee" id="marquee-track"></div>
+      </div>
+
+      <div style="margin-top:18px;color:var(--muted);font-size:13px">Note: Current pros are shown above. Past players are listed in the marquee below.</div>
+    </section>
+
+    <section id="contact" class="container" aria-labelledby="contact-heading">
+      <div class="section-title">
+        <h2 id="contact-heading">Contact</h2>
+        <div class="underline" aria-hidden="true"></div>
+      </div>
+
+      <div class="contact-grid">
+        <div>
+          <p>Business and recruitment inquiries — reach out on our socials or join the Discord.</p>
+
+          <div class="socials" style="margin-top:12px">
+            <a class="social-link" href="https://discord.gg/EZnpJAmJQk" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 15.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm9 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div style="font-weight:700">Discord</div>
+                <div style="font-size:13px;color:var(--muted)">Join our server</div>
+              </div>
+            </a>
+
+            <a class="social-link" href="https://x.com/oathxesp" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M23 3s-1 1-2 1c1 0 2-1 2-1z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div style="font-weight:700">X (Twitter)</div>
+                <div style="font-size:13px;color:var(--muted)">@oathxesp</div>
+              </div>
+            </a>
+
+            <a class="social-link" href="https://www.tiktok.com/@oathxesp" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v8a4 4 0 1 0 4 4h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div>
+                <div style="font-weight:700">TikTok</div>
+                <div style="font-size:13px;color:var(--muted)">@oathxesp</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <aside>
+          <div class="coming-soon">
+            <strong>Partners / Sponsors</strong>
+            <div style="margin-top:8px;color:var(--muted)">Coming soon.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container footer-inner">
+        <div style="display:flex;align-items:center;gap:12px">
+          <img src="https://trackercdn.com/cdn/esports-data/fortnite/teams/reccfyqnbjrsybjtk.png?v=639062292130000000" alt="Oath symbol" style="width:40px;height:40px;border-radius:8px" />
+          <div>
+            <div style="font-weight:700">OATH</div>
+            <div style="font-size:13px;color:var(--muted)">#FulfillYourOath</div>
+          </div>
+        </div>
+
+        <div class="socials-inline">
+          <a href="https://discord.gg/EZnpJAmJQk" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:13px">Discord</a>
+          <a href="https://x.com/oathxesp" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:13px">X</a>
+          <a href="https://www.tiktok.com/@oathxesp" target="_blank" rel="noopener noreferrer" style="color:var(--muted);font-size:13px">TikTok</a>
+        </div>
+
+        <div style="width:100%;text-align:center;margin-top:12px;color:var(--muted);font-size:13px">© <span id="year"></span> Oath. All rights reserved.</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // hero reveal (staggered)
+    window.addEventListener('load', function(){
+      const symbol = document.getElementById('symbol');
+      const logo = document.getElementById('hero-title');
+      const hashtag = document.getElementById('hero-hashtag');
+      const desc = document.getElementById('hero-desc');
+      const ctas = document.getElementById('hero-ctas');
+      const hint = document.getElementById('scroll-hint');
+
+      setTimeout(()=> symbol.classList.add('revealed'), 220);
+      setTimeout(()=> logo.classList.add('revealed'), 720);
+      setTimeout(()=> hashtag.classList.add('revealed'), 980);
+      setTimeout(()=> desc.classList.add('revealed'), 1180);
+      setTimeout(()=> ctas.classList.add('revealed'), 1380);
+      setTimeout(()=> hint.classList.add('revealed'), 1580);
+    });
+
+    // roster data (as provided)
+    const fullRoster = [
+"Snaggy","Ice","Cyx","Saur","Chilli","Mystic","Kayzi","Dema","Clxud","Had","Tiny","Mesportt","Doofus","Flavuh","Burga","Bxltz","Tatsu","Ben","Tj","Spoctic","Voxxyz","Hxlo","Clue","Saint","Gary","Voz","Swizz","Claxzy","CR7","Ryda","Sova","Yerp","Kryptix","Eriotto","H3IGHT KING","Pigeon","Kade","Zinxii","Clayrixx","Krimz","Plope","pqs","slater","wazy","ztib","mexifyy","pik","ghoul","toggle","forza","zyrox","woodsyy","sxvrs","spadez","chris","slaya","jett","spark","Finn","spookz","tom","brazilian","pace","tame","ghost","swizz","vaxr","ntures","solvey","hxlo","jai","mase","wokes","hydra","bruski","rip","montea","vinky","takeru","ceeq","oris","alec","wpuc","voidziey","dualz","alexxzr","XTRA","lxcas","protoon","skydox","rhys","merc","drvcz","bk"
+    ];
+
+    const currentPros = new Set(["Snaggy","Cyx","Ice"]);
+    const pastRoster = fullRoster.filter(name => !currentPros.has(name));
+
+    // build marquee (past players)
+    const track = document.getElementById('marquee-track');
+    function createPastCard(tag){
+      const card = document.createElement('div');
+      card.className = 'player-card';
+      card.setAttribute('tabindex','0');
+      card.innerHTML = `
+        <div class="player-avatar" aria-hidden="true">${tag.charAt(0).toUpperCase()}</div>
+        <div class="player-meta">
+          <div class="player-name">${tag}</div>
+          <div class="player-role">Past player</div>
+        </div>
+      `;
+      return card;
+    }
+    pastRoster.forEach(tag => track.appendChild(createPastCard(tag)));
+    pastRoster.forEach(tag => track.appendChild(createPastCard(tag)));
+
+    // ensure marquee fills for smooth loop
+    function ensureMarqueeFill(){
+      const marquee = document.querySelector('.marquee');
+      const wrap = document.querySelector('.marquee-wrap');
+      if(!marquee || !wrap) return;
+      const contentWidth = marquee.scrollWidth;
+      const containerWidth = wrap.clientWidth;
+      if(contentWidth < containerWidth * 2){
+        const current = Array.from(marquee.children).map(n => n.cloneNode(true));
+        current.forEach(n => marquee.appendChild(n));
+      }
+    }
+    window.addEventListener('load', ensureMarqueeFill);
+    window.addEventListener('resize', ensureMarqueeFill);
+
+    // reduced motion
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(prefersReduced){
+      document.querySelectorAll('.marquee').forEach(m => m.style.animation = 'none');
+      document.querySelectorAll('.symbol, .logo, .hashtag, .desc, .hero-ctas, .scroll-hint').forEach(el => {
+        el.style.transition = 'none';
+        el.style.animation = 'none';
+      });
+    }
+
+    // overlay fade navigation to avoid jump effect
+    const overlay = document.getElementById('page-overlay');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const ctaButtons = document.querySelectorAll('[data-target]');
+
+    function navigateWithFade(targetSelector){
+      const target = document.querySelector(targetSelector);
+      if(!target) return;
+      overlay.classList.add('visible');
+      const inMs = 180;
+      const outMs = 260;
+      setTimeout(() => {
+        target.scrollIntoView({behavior:'instant', block:'start'});
+        setTimeout(() => overlay.classList.remove('visible'), outMs);
+      }, inMs);
+    }
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        const href = link.getAttribute('href');
+        if(!href || !href.startsWith('#')) return;
+        e.preventDefault();
+        navigateWithFade(href);
+        const target = document.querySelector(href);
+        setTimeout(()=> { if(target) { target.setAttribute('tabindex','-1'); target.focus(); } }, 600);
+      });
+    });
+
+    ctaButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = btn.getAttribute('data-target');
+        if(!target) return;
+        navigateWithFade(target);
+      });
+    });
+
+    // keyboard: Enter on player card pulses
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('player-card')){
+        const el = document.activeElement;
+        el.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:260});
+      }
+    });
+
+    // No automatic scrolling on load — page stays at top until user interacts.
+  </script>
+</body>
+</html>
